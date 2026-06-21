@@ -13,7 +13,7 @@ public class gethintresult {
     static final String tablenameDir = "../resource/jobtablename";
     static final String queryDir = "../resource/jobquery";
     static final String hintDir = "./hint.txt";
-    static final String queryplanDir = "/data/trainingSet/data";
+    static final String queryplanDir = "../data/trainingSet/data";
 
     public static void main(String[] args) throws InterruptedException, IOException {
         SimpleDateFormat df = new SimpleDateFormat("MM-dd HH:mm:ss");

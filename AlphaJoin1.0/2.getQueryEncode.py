@@ -1,11 +1,12 @@
 import os
 from getResource import getResource
 
-querydir = '../resource/jobquery'   
-tablenamedir = '../resource/jobtablename'    
-shorttolongpath = '../resource/shorttolong'  
-predicatesEncodeDictpath = './predicatesEncodedDict'   
-queryEncodeDictpath = './queryEncodedDict'  
+querydir = "../resource/jobquery"
+tablenamedir = "../resource/jobtablename"
+shorttolongpath = "../resource/shorttolong"
+predicatesEncodeDictpath = "./predicatesEncodedDict"
+queryEncodeDictpath = "./queryEncodedDict"
+
 
 # Get all the attributes used to select the filter vector
 def getQueryAttributions():
@@ -30,12 +31,12 @@ def getQueryAttributions():
         for i in range(k, len(file_context)):
             temp = file_context[i].split()
             for word in temp:
-                if '.' in word:
+                if "." in word:
                     if word[0] == "'":
                         continue
-                    if word[0] == '(':
+                    if word[0] == "(":
                         word = word[1:]
-                    if word[-1] == ';':
+                    if word[-1] == ";":
                         word = word[:-1]
                     attr.add(word)
 
@@ -43,10 +44,11 @@ def getQueryAttributions():
     attrNames.sort()
     return attrNames
 
+
 def getQueryEncode(attrNames):
 
     # Read all table abbreviations
-    f = open(shorttolongpath, 'r')
+    f = open(shorttolongpath, "r")
     a = f.read()
     short_to_long = eval(a)
     f.close()
@@ -71,7 +73,6 @@ def getQueryEncode(attrNames):
         attr_to_int[attrNames[i]] = i
     # print(table_to_int)
 
-
     queryEncodeDict = {}
     joinEncodeDict = {}
     predicatesEncodeDict = {}
@@ -79,7 +80,7 @@ def getQueryEncode(attrNames):
     fileList.sort()
 
     for queryName in fileList:
-        joinEncode = [0 for _ in range(len(tableNames)*len(tableNames))]
+        joinEncode = [0 for _ in range(len(tableNames) * len(tableNames))]
         predicatesEncode = [0 for _ in range(len(attrNames))]
 
         # Read query statement
@@ -101,29 +102,35 @@ def getQueryEncode(attrNames):
 
             if "=" in temp:
                 index = temp.index("=")
-                if (filter(temp[index - 1]) in attrNames) & (filter(temp[index + 1]) in attrNames):
-                    table1 = temp[index - 1].split('.')[0]
-                    table2 = temp[index + 1].split('.')[0]
-                    joinEncode[table_to_int[table1] * len(tableNames) + table_to_int[table2]] = 1
-                    joinEncode[table_to_int[table2] * len(tableNames) + table_to_int[table1]] = 1
+                if (filter(temp[index - 1]) in attrNames) & (
+                    filter(temp[index + 1]) in attrNames
+                ):
+                    table1 = temp[index - 1].split(".")[0]
+                    table2 = temp[index + 1].split(".")[0]
+                    joinEncode[
+                        table_to_int[table1] * len(tableNames) + table_to_int[table2]
+                    ] = 1
+                    joinEncode[
+                        table_to_int[table2] * len(tableNames) + table_to_int[table1]
+                    ] = 1
                 else:
                     for word in temp:
-                        if '.' in word:
+                        if "." in word:
                             if word[0] == "'":
                                 continue
-                            if word[0] == '(':
+                            if word[0] == "(":
                                 word = word[1:]
-                            if word[-1] == ';':
+                            if word[-1] == ";":
                                 word = word[:-1]
                             predicatesEncode[attr_to_int[word]] = 1
             else:
                 for word in temp:
-                    if '.' in word:
+                    if "." in word:
                         if word[0] == "'":
                             continue
-                        if word[0] == '(':
+                        if word[0] == "(":
                             word = word[1:]
-                        if word[-1] == ';':
+                        if word[-1] == ";":
                             word = word[:-1]
                         predicatesEncode[attr_to_int[word]] = 1
         predicatesEncodeDict[queryName[:-4]] = predicatesEncode
@@ -134,28 +141,24 @@ def getQueryEncode(attrNames):
     print(len(tableNames), tableNames)
     print(len(attrNames), attrNames)
 
-    f = open(predicatesEncodeDictpath, 'w')
+    f = open(predicatesEncodeDictpath, "w")
     f.write(str(predicatesEncodeDict))
     f.close()
-    f = open(queryEncodeDictpath, 'w')
+    f = open(queryEncodeDictpath, "w")
     f.write(str(queryEncodeDict))
     f.close()
 
 
 def filter(word):
-    if '.' in word:
-        if word[0] == '(':
+    if "." in word:
+        if word[0] == "(":
             word = word[1:]
-        if word[-1] == ';':
+        if word[-1] == ";":
             word = word[:-1]
     return word
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     getResource()
     attrNames = getQueryAttributions()
     getQueryEncode(attrNames)
-
-
-
-

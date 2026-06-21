@@ -9,8 +9,8 @@ import torch
 import pickle
 from models import ValueNet
 
-shortToLongPath = '../resource/shorttolong'
-queryEncodedDictPath = './queryEncodedDict'  
+shortToLongPath = "../resource/shorttolong"
+queryEncodedDictPath = "./queryEncodedDict"
 
 
 class data:
@@ -24,15 +24,15 @@ class data:
 
 class supervised:
     def __init__(self, args):
-        # Read dict predicatesEncoded 
-        f = open(queryEncodedDictPath, 'r')
+        # Read dict predicatesEncoded
+        f = open(queryEncodedDictPath, "r")
         a = f.read()
         self.queryEncodedDict = eval(a)
         f.close()
 
         # Read all tablenames and get tablename-number mapping
         tables = []
-        f = open(shortToLongPath, 'r')
+        f = open(shortToLongPath, "r")
         a = f.read()
         short_to_long = eval(a)
         f.close()
@@ -42,11 +42,13 @@ class supervised:
         self.table_to_int = {}
         for i in range(len(tables)):
             self.table_to_int[tables[i]] = i
-        
+
         # The dimension of the network input vector
-        self.num_inputs = len(tables) * len(tables) + len(self.predicatesEncodeDict["1a"])
+        self.num_inputs = len(tables) * len(tables) + len(
+            self.predicatesEncodeDict["1a"]
+        )
         # The dimension of the vector output by the network
-        self.num_output = 2  
+        self.num_output = 2
         self.args = args
 
         # build up the network
@@ -56,7 +58,7 @@ class supervised:
         if not os.path.exists(self.args.save_dir):
             os.mkdir(self.args.save_dir)
 
-        self.datasetnumber = 4 
+        self.datasetnumber = 4
         self.trainList = []
         self.testList = []
 
@@ -69,7 +71,7 @@ class supervised:
         line = file_test.readline()
         dataList = []
         while line:
-            queryName = line.split(",")[0].encode('utf-8').decode('utf-8-sig').strip()
+            queryName = line.split(",")[0].encode("utf-8").decode("utf-8-sig").strip()
             state = self.queryEncodedDict[queryName]
             origintime = int(float(line.split(",")[1].strip()))
             qpopttime = int(float(line.split(",")[2].strip()))
@@ -87,16 +89,16 @@ class supervised:
             listtemp[i % listtemp.__len__()].append(dataList[i])
         for i in range(listtemp.__len__()):
             filepath = "./data/data" + str(i) + ".sql"
-            file = open(filepath, 'wb')
+            file = open(filepath, "wb")
             pickle.dump(len(listtemp[i]), file)
             for value in listtemp[i]:
                 pickle.dump(value, file)
             file.close()
 
-        elapsed = (time.clock() - start)
+        elapsed = time.clock() - start
         print("Pretreatment time used:", elapsed)
 
-    # train 
+    # train
     def supervised(self):
         # model_path = self.args.save_dir + 'supervised.pt'
         # self.actor_net.load_state_dict(torch.load(model_path, map_location=lambda storage, loc: storage))
@@ -116,30 +118,36 @@ class supervised:
             state_tensor = torch.tensor(state, dtype=torch.float32)
 
             predictionRuntime = torch.log(self.value_net(state_tensor) + 1e-10)
-            predictionRuntime = predictionRuntime.view(1,-1)
-            
+            predictionRuntime = predictionRuntime.view(1, -1)
+
             label = []
             label.append(self.dataList[index].label)
             label_tensor = torch.tensor(label)
 
             loss = loss_func(predictionRuntime, label_tensor)
-            optim.zero_grad()  
-            loss.backward()  
-            optim.step()  
+            optim.zero_grad()
+            loss.backward()
+            optim.step()
             loss1000 += loss.item()
             if step % 1000 == 0:
-                print('[{}]  Epoch: {}, Loss: {:.5f}'.format(datetime.now(), step, loss1000))
+                print(
+                    "[{}]  Epoch: {}, Loss: {:.5f}".format(
+                        datetime.now(), step, loss1000
+                    )
+                )
                 loss1000 = 0
             # if step % 2000000 == 0:
             #     torch.save(self.actor_net.state_dict(), self.args.save_dir + 'supervised.pt')
             #     self.test_network()
-        torch.save(self.actor_net.state_dict(), self.args.save_dir + 'supervised.pt')
+        torch.save(self.actor_net.state_dict(), self.args.save_dir + "supervised.pt")
 
     # functions to test the network
     def test_network(self):
         self.load_data()
-        model_path = self.args.save_dir + 'supervised.pt'
-        self.actor_net.load_state_dict(torch.load(model_path, map_location=lambda storage, loc: storage))
+        model_path = self.args.save_dir + "supervised.pt"
+        self.actor_net.load_state_dict(
+            torch.load(model_path, map_location=lambda storage, loc: storage)
+        )
         self.actor_net.eval()
 
         # testset
@@ -150,9 +158,17 @@ class supervised:
 
             prediction = self.actor_net(state_tensor).detach().cpu().numpy()
             maxindex = np.argmax(prediction)
-            print(self.testList[step].queryname, ",", self.testList[step].origintime, ",",
-                  self.testList[step].qpopttime, ",",
-                  self.testList[step].label, ",", maxindex)
+            print(
+                self.testList[step].queryname,
+                ",",
+                self.testList[step].origintime,
+                ",",
+                self.testList[step].qpopttime,
+                ",",
+                self.testList[step].label,
+                ",",
+                maxindex,
+            )
             if maxindex == self.testList[step].label:
                 correct += 1
         print("testset：", correct, "\t", self.testList.__len__())
@@ -176,7 +192,7 @@ class supervised:
         if self.trainList.__len__() != 0:
             return
         testpath = "./data/data" + str(testnum) + ".sql"
-        file_test = open(testpath, 'rb')
+        file_test = open(testpath, "rb")
         l = pickle.load(file_test)
         for _ in range(l):
             self.testList.append(pickle.load(file_test))
@@ -186,12 +202,17 @@ class supervised:
             if i == testnum:
                 continue
             trainpath = "./data/data" + str(i) + ".sql"
-            file_train = open(trainpath, 'rb')
+            file_train = open(trainpath, "rb")
             l = pickle.load(file_train)
             for _ in range(l):
                 self.trainList.append(pickle.load(file_train))
             file_train.close()
-        print("load data\ttrainSet:", self.trainList.__len__(), " testSet:", self.testList.__len__())
+        print(
+            "load data\ttrainSet:",
+            self.trainList.__len__(),
+            " testSet:",
+            self.testList.__len__(),
+        )
 
     def init_weights(self, m):
         if type(m) == torch.nn.Linear:
