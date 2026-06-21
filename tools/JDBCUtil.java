@@ -4,9 +4,18 @@ import java.sql.SQLException;
 
 public class JDBCUtil {
     private static final String DRIVER = "org.postgresql.Driver";
-    private static final String URL = "jdbc:postgresql://localhost:5432/imdb2013";
-    private static final String NAME = "postgres";
-    private static final String PASSWORD = "wk";
+
+    // DB connection is read from the standard libpq env vars so no local
+    // account is hardcoded; override via PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD.
+    private static String env(String key, String def) {
+        String v = System.getenv(key);
+        return (v == null || v.isEmpty()) ? def : v;
+    }
+
+    private static final String URL = "jdbc:postgresql://" + env("PGHOST", "localhost")
+        + ":" + env("PGPORT", "5432") + "/" + env("PGDATABASE", "postgres");
+    private static final String NAME = env("PGUSER", "postgres");
+    private static final String PASSWORD = env("PGPASSWORD", "");
     private static Connection conn = null;
 
 
